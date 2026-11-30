@@ -139,6 +139,11 @@ def apply_sensor(climate_sensor, sensor_data, calibration_data, sensor_key):
         climate_sensor.humidity_raw = raw_humidity
         climate_sensor.humidity = round(raw_humidity + calibration_humidity, 2)
 
+        #
+        # Dew Point
+        climate_sensor.dew_point = conversions.get_average(sensor_data["sensors"][sensor_key], "dewpoint")
+        climate_sensor.dew_point_c = conversions.f_to_c(climate_sensor.dew_point)
+
     except Exception as e:
         logging.error("Unable to get sensor_push:data " + str(e))
         print(dt.datetime.now().time(), "Unable to get sensor_push:data " + str(e))
