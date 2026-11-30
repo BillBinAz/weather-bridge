@@ -106,6 +106,8 @@ class SensorPush(object):
         self.temperature_raw = DEFAULT_TEMPERATURE
         self.temperature_calibration = 0.0
         self.temperature_c = DEFAULT_TEMPERATURE
+        self.dew_point = 0.0
+        self.dew_point_c = 0.0
         self.humidity = 0.0
         self.humidity_raw = 0.0
         self.humidity_calibration = 0.0
