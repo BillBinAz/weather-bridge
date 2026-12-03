@@ -2,6 +2,7 @@ import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
+import types
 import unittest
 from unittest.mock import patch, MagicMock
 from stations import sensorPush
@@ -196,6 +197,27 @@ class TestSensorPush(unittest.TestCase):
         self.assertIsNotNone(mock_sensor.temperature)
         self.assertIsNotNone(mock_sensor.humidity)
         self.assertIsNotNone(mock_sensor.time)
+
+    def test_apply_sensor_dew_point_uses_calibrated_values(self):
+        """Dew point is calculated from calibrated values, ignoring the API dewpoint."""
+        sensor = types.SimpleNamespace()
+        sensor_data = {
+            "sensors": {
+                "test_key": [
+                    {"temperature": 71.0, "humidity": 47.0, "dewpoint": 99.0,
+                     "observed": "2023-01-01T12:00:00Z"},
+                ]
+            }
+        }
+        calibration_data = {"test_key": {"calibration": {"temperature": 1.5, "humidity": -2.0}}}
+
+        sensorPush.apply_sensor(sensor, sensor_data, calibration_data, "test_key")
+
+        expected = sensorPush.conversions.calculate_dew_point(72.5, 45.0)
+        self.assertEqual(sensor.dew_point, expected)
+        self.assertEqual(expected, 49.9)
+        self.assertNotEqual(sensor.dew_point, 99.0)
+        self.assertEqual(sensor.dew_point_c, sensorPush.conversions.f_to_c(expected))
 
     def test_apply_sensor_missing_key(self):
         """Test apply_sensor with missing sensor key."""

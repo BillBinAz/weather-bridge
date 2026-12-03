@@ -141,7 +141,11 @@ def apply_sensor(climate_sensor, sensor_data, calibration_data, sensor_key):
 
         #
         # Dew Point
-        climate_sensor.dew_point = conversions.get_average(sensor_data["sensors"][sensor_key], "dewpoint")
+        # Calculated from calibrated values; the API dewpoint uses uncalibrated readings
+        climate_sensor.dew_point = conversions.calculate_dew_point(
+            climate_sensor.temperature,
+            climate_sensor.humidity,
+        )
         climate_sensor.dew_point_c = conversions.f_to_c(climate_sensor.dew_point)
 
     except Exception as e:
